@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHMCS Dark Theme — Client Area Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d1117; --bg2: #161b22; --bg3: #1c2128;
+  --border: rgba(255,255,255,0.07);
+  --text: #e6edf3; --muted: #7d8590; --dim: #30363d;
+  --accent: #388bfd; --accent2: rgba(56,139,253,0.1);
+  --green: #3fb950; --yellow: #d29922; --red: #f85149;
+  --sans: 'DM Sans', sans-serif; --mono: 'DM Mono', monospace;
+}
+body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* top nav */
+.top-bar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 2rem; height: 52px; display: flex; align-items: center; justify-content: space-between; }
+.top-logo { font-size: 1rem; font-weight: 600; color: var(--text); }
+.top-logo span { color: var(--accent); }
+.top-nav { display: flex; gap: 0.4rem; }
+.top-nav a { font-size: 0.82rem; color: var(--muted); padding: 0.3rem 0.8rem; border-radius: 5px; text-decoration: none; transition: all 0.15s; }
+.top-nav a:hover, .top-nav a.active { background: var(--bg3); color: var(--text); }
+.top-right { display: flex; align-items: center; gap: 1rem; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent2); border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 600; color: var(--accent); }
+
+/* layout */
+.layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 52px); }
+.sidebar { background: var(--bg2); border-right: 1px solid var(--border); padding: 1.5rem 1rem; }
+.sidebar-section { margin-bottom: 1.5rem; }
+.sidebar-label { font-size: 0.65rem; font-family: var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: 0.1em; padding: 0 0.5rem; margin-bottom: 0.4rem; }
+.sidebar-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.5rem; border-radius: 6px; font-size: 0.83rem; color: var(--muted); text-decoration: none; transition: all 0.15s; cursor: pointer; }
+.sidebar-item:hover { background: var(--bg3); color: var(--text); }
+.sidebar-item.active { background: var(--accent2); color: var(--accent); }
+.sidebar-icon { font-size: 14px; width: 16px; text-align: center; }
+
+/* main content */
+.content { padding: 2rem; overflow: auto; }
+.page-header { margin-bottom: 2rem; }
+.page-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.2rem; }
+.page-sub { font-size: 0.82rem; color: var(--muted); }
+
+/* stat cards */
+.stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 2rem; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; }
+.stat-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.5rem; }
+.stat-val { font-size: 1.5rem; font-weight: 600; font-family: var(--mono); }
+.stat-val.blue { color: var(--accent); }
+.stat-val.green { color: var(--green); }
+.stat-val.yellow { color: var(--yellow); }
+.stat-sub { font-size: 0.72rem; color: var(--dim); margin-top: 0.3rem; }
+
+/* services table */
+.section-title { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 1rem; }
+.table-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 2rem; }
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 0.72rem; font-weight: 500; color: var(--muted); padding: 0.75rem 1.2rem; text-align: left; border-bottom: 1px solid var(--border); background: var(--bg3); text-transform: uppercase; letter-spacing: 0.05em; }
+td { font-size: 0.83rem; padding: 0.85rem 1.2rem; border-bottom: 1px solid var(--border); color: var(--text); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+.badge { font-size: 0.68rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 4px; font-family: var(--mono); }
+.badge-active { background: rgba(63,185,80,0.15); color: var(--green); }
+.badge-suspended { background: rgba(248,81,73,0.12); color: var(--red); }
+.badge-pending { background: rgba(210,153,34,0.12); color: var(--yellow); }
+.btn-sm { font-size: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 5px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; transition: all 0.15s; font-family: var(--sans); }
+.btn-sm:hover { background: var(--bg3); border-color: var(--accent); color: var(--accent); }
+
+/* invoices */
+.invoices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.invoice-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; display: flex; justify-content: space-between; align-items: center; }
+.inv-num { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
+.inv-desc { font-size: 0.85rem; font-weight: 500; }
+.inv-date { font-size: 0.72rem; color: var(--dim); margin-top: 0.2rem; }
+.inv-amount { font-family: var(--mono); font-size: 1rem; font-weight: 500; color: var(--text); text-align: right; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-logo">Swift<span>Host</span></div>
+  <nav class="top-nav">
+    <a href="#" class="active">Dashboard</a>
+    <a href="#">Services</a>
+    <a href="#">Domains</a>
+    <a href="#">Billing</a>
+    <a href="#">Support</a>
+  </nav>
+  <div class="top-right">
+    <span style="font-size:0.8rem;color:var(--muted)">Furqan Akbar</span>
+    <div class="avatar">FA</div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Main</div>
+      <div class="sidebar-item active"><span class="sidebar-icon">⊞</span> Dashboard</div>
+      <div class="sidebar-item"><span class="sidebar-icon">◈</span> My Services</div>
+      <div class="sidebar-item"><span class="sidebar-icon">◉</span> My Domains</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Billing</div>
+      <div class="sidebar-item"><span class="sidebar-icon">◻</span> Invoices</div>
+      <div class="sidebar-item"><span class="sidebar-icon">◈</span> Payment Methods</div>
+      <div class="sidebar-item"><span class="sidebar-icon">◉</span> Credit Balance</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Support</div>
+      <div class="sidebar-item"><span class="sidebar-icon">◻</span> Open Ticket</div>
+      <div class="sidebar-item"><span class="sidebar-icon">◈</span> My Tickets</div>
+      <div class="sidebar-item"><span class="sidebar-icon">◉</span> Knowledge Base</div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="page-header">
+      <div class="page-title">Welcome back, Furqan</div>
+      <div class="page-sub">Here's a summary of your account.</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Active Services</div>
+        <div class="stat-val blue">4</div>
+        <div class="stat-sub">All running</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Domains</div>
+        <div class="stat-val blue">2</div>
+        <div class="stat-sub">1 renews soon</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Unpaid Invoices</div>
+        <div class="stat-val yellow">1</div>
+        <div class="stat-sub">Due Apr 15</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Open Tickets</div>
+        <div class="stat-val green">0</div>
+        <div class="stat-sub">All resolved</div>
+      </div>
+    </div>
+
+    <div class="section-title">Active Services</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Service</th><th>Plan</th><th>Next Due</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>furqanakbar.com</td><td>Business Hosting</td><td>May 1, 2026</td><td><span class="badge badge-active">Active</span></td><td><button class="btn-sm">Manage</button></td></tr>
+          <tr><td>elyspace.net</td><td>Pro Hosting</td><td>Jun 12, 2026</td><td><span class="badge badge-active">Active</span></td><td><button class="btn-sm">Manage</button></td></tr>
+          <tr><td>dev-server-01</td><td>VPS Basic</td><td>Apr 15, 2026</td><td><span class="badge badge-pending">Pending</span></td><td><button class="btn-sm">Manage</button></td></tr>
+          <tr><td>testsite.net</td><td>Starter Hosting</td><td>Mar 1, 2026</td><td><span class="badge badge-suspended">Suspended</span></td><td><button class="btn-sm">Renew</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title">Recent Invoices</div>
+    <div class="invoices-grid">
+      <div class="invoice-card">
+        <div><div class="inv-num">#INV-0042</div><div class="inv-desc">Business Hosting — May 2026</div><div class="inv-date">Due Apr 15, 2026</div></div>
+        <div><div class="inv-amount">$9.00</div><span class="badge badge-pending" style="display:block;text-align:center;margin-top:0.4rem">Unpaid</span></div>
+      </div>
+      <div class="invoice-card">
+        <div><div class="inv-num">#INV-0041</div><div class="inv-desc">Pro Hosting — Apr 2026</div><div class="inv-date">Paid Mar 12, 2026</div></div>
+        <div><div class="inv-amount">$24.00</div><span class="badge badge-active" style="display:block;text-align:center;margin-top:0.4rem">Paid</span></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

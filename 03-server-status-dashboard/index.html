@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Server Status — SwiftHost</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d1117; --bg2: #161b22; --bg3: #1e2530;
+  --border: rgba(255,255,255,0.08);
+  --text: #e6edf3; --muted: #7d8590; --dim: #484f58;
+  --green: #3fb950; --green2: rgba(63,185,80,0.12);
+  --yellow: #d29922; --yellow2: rgba(210,153,34,0.12);
+  --red: #f85149; --red2: rgba(248,81,73,0.12);
+  --blue: #388bfd; --blue2: rgba(56,139,253,0.12);
+  --mono: 'DM Mono', monospace; --sans: 'DM Sans', sans-serif;
+}
+body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem; display: flex;
+  align-items: center; justify-content: space-between;
+}
+.logo { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+.logo span { color: var(--text); }
+.header-right { display: flex; align-items: center; gap: 1.5rem; }
+.overall-status { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; font-weight: 500; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.last-updated { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+
+main { max-width: 1000px; margin: 0 auto; padding: 2.5rem 2rem; }
+
+.page-title { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.4rem; }
+.page-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 2.5rem; }
+
+/* Summary cards */
+.summary-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 2.5rem; }
+.summary-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; }
+.summary-label { font-size: 0.72rem; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.6rem; }
+.summary-value { font-size: 1.8rem; font-weight: 600; font-family: var(--mono); line-height: 1; }
+.summary-value.green { color: var(--green); }
+.summary-value.yellow { color: var(--yellow); }
+.summary-value.red { color: var(--red); }
+
+/* Services */
+.services-section { margin-bottom: 2.5rem; }
+.services-title { font-size: 0.72rem; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+.service-row {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  align-items: center; padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+  gap: 1rem;
+}
+.service-row:last-child { border-bottom: none; }
+.service-info { display: flex; align-items: center; gap: 0.75rem; }
+.service-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.service-dot.operational { background: var(--green); box-shadow: 0 0 5px var(--green); }
+.service-dot.degraded { background: var(--yellow); box-shadow: 0 0 5px var(--yellow); }
+.service-dot.down { background: var(--red); box-shadow: 0 0 5px var(--red); }
+.service-name { font-size: 0.9rem; font-weight: 500; }
+.service-desc { font-size: 0.75rem; color: var(--muted); }
+.service-badge { font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 4px; font-family: var(--mono); text-align: center; }
+.badge-operational { background: var(--green2); color: var(--green); }
+.badge-degraded { background: var(--yellow2); color: var(--yellow); }
+.badge-down { background: var(--red2); color: var(--red); }
+.service-metric { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); text-align: center; }
+.service-metric.good { color: var(--green); }
+.service-metric.warn { color: var(--yellow); }
+
+/* Uptime bar */
+.uptime-col { display: flex; gap: 2px; align-items: center; }
+.uptime-tick { width: 3px; height: 20px; border-radius: 2px; background: var(--green); }
+.uptime-tick.incident { background: var(--red); }
+.uptime-tick.degraded { background: var(--yellow); }
+
+/* Incidents */
+.incidents-section {}
+.incident-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem 1.5rem; margin-bottom: 0.75rem; }
+.incident-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.incident-title { font-size: 0.9rem; font-weight: 500; }
+.incident-date { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+.incident-body { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+.incident-resolved { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; font-weight: 600; color: var(--green); margin-top: 0.5rem; }
+
+footer { border-top: 1px solid var(--border); padding: 1.5rem 2rem; text-align: center; }
+.footer-text { font-family: var(--mono); font-size: 0.72rem; color: var(--dim); }
+.footer-text a { color: var(--muted); text-decoration: none; }
+
+@media(max-width: 700px) {
+  .summary-grid { grid-template-columns: repeat(2,1fr); }
+  .service-row { grid-template-columns: 1fr 1fr; }
+  .service-row > *:nth-child(3), .service-row > *:nth-child(4) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span>SwiftHost</span> / status</div>
+  <div class="header-right">
+    <div class="overall-status">
+      <div class="status-dot"></div>
+      All systems operational
+    </div>
+    <div class="last-updated" id="lastUpdated"></div>
+  </div>
+</header>
+
+<main>
+  <div class="page-title">System Status</div>
+  <p class="page-sub">Real-time status of all SwiftHost infrastructure and services.</p>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-label">Operational</div>
+      <div class="summary-value green">8</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Degraded</div>
+      <div class="summary-value yellow">1</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Incidents</div>
+      <div class="summary-value red">0</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Uptime (30d)</div>
+      <div class="summary-value green">99.9%</div>
+    </div>
+  </div>
+
+  <div class="services-section">
+    <div class="services-title">Services — Last 30 days</div>
+
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-dot operational"></div>
+        <div><div class="service-name">Web Hosting</div><div class="service-desc">Shared & reseller hosting</div></div>
+      </div>
+      <div><span class="service-badge badge-operational">Operational</span></div>
+      <div class="service-metric good">18ms</div>
+      <div class="service-metric">99.98%</div>
+      <div class="uptime-col" id="bar1"></div>
+    </div>
+
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-dot operational"></div>
+        <div><div class="service-name">DNS</div><div class="service-desc">Name resolution</div></div>
+      </div>
+      <div><span class="service-badge badge-operational">Operational</span></div>
+      <div class="service-metric good">4ms</div>
+      <div class="service-metric">100%</div>
+      <div class="uptime-col" id="bar2"></div>
+    </div>
+
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-dot degraded"></div>
+        <div><div class="service-name">Email Delivery</div><div class="service-desc">Outbound SMTP</div></div>
+      </div>
+      <div><span class="service-badge badge-degraded">Degraded</span></div>
+      <div class="service-metric warn">340ms</div>
+      <div class="service-metric">99.1%</div>
+      <div class="uptime-col" id="bar3"></div>
+    </div>
+
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-dot operational"></div>
+        <div><div class="service-name">cPanel / WHM</div><div class="service-desc">Control panel access</div></div>
+      </div>
+      <div><span class="service-badge badge-operational">Operational</span></div>
+      <div class="service-metric good">82ms</div>
+      <div class="service-metric">99.95%</div>
+      <div class="uptime-col" id="bar4"></div>
+    </div>
+
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-dot operational"></div>
+        <div><div class="service-name">SSL Certificates</div><div class="service-desc">Let's Encrypt issuance</div></div>
+      </div>
+      <div><span class="service-badge badge-operational">Operational</span></div>
+      <div class="service-metric good">210ms</div>
+      <div class="service-metric">100%</div>
+      <div class="uptime-col" id="bar5"></div>
+    </div>
+
+    <div class="service-row">
+      <div class="service-info">
+        <div class="service-dot operational"></div>
+        <div><div class="service-name">WHMCS Billing</div><div class="service-desc">Client portal & invoicing</div></div>
+      </div>
+      <div><span class="service-badge badge-operational">Operational</span></div>
+      <div class="service-metric good">95ms</div>
+      <div class="service-metric">99.92%</div>
+      <div class="uptime-col" id="bar6"></div>
+    </div>
+  </div>
+
+  <div class="incidents-section">
+    <div class="services-title">Recent Incidents</div>
+    <div class="incident-card">
+      <div class="incident-header">
+        <div class="incident-title">Email delivery delays — outbound SMTP latency elevated</div>
+        <div class="incident-date">Mar 29, 2026 — 14:22 UTC</div>
+      </div>
+      <div class="incident-body">
+        Outbound email delivery experiencing increased latency. Investigating upstream provider issue. No emails are being lost — delivery is delayed by 2–5 minutes.
+      </div>
+      <div class="incident-resolved">✓ Monitoring — investigating upstream provider</div>
+    </div>
+    <div class="incident-card">
+      <div class="incident-header">
+        <div class="incident-title">Scheduled maintenance — server kernel updates</div>
+        <div class="incident-date">Mar 25, 2026 — 02:00 UTC</div>
+      </div>
+      <div class="incident-body">
+        Planned 15-minute maintenance window for kernel security updates across all shared hosting nodes. Completed without issues.
+      </div>
+      <div class="incident-resolved">✓ Resolved — completed in 12 minutes</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-text">
+    SwiftHost Status Page · Built by <a href="https://github.com/furqanakbarjk" target="_blank">Furqan Akbar</a> · 
+    <a href="https://github.com/furqanakbarjk/frontend-projects" target="_blank">View source</a>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('lastUpdated').textContent =
+    'Updated ' + new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+
+  function makeBar(id, incidents=[]) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    for (let i = 0; i < 30; i++) {
+      const t = document.createElement('div');
+      t.className = 'uptime-tick' + (incidents.includes(i) ? ' incident' : '');
+      el.appendChild(t);
+    }
+  }
+  makeBar('bar1');
+  makeBar('bar2');
+  makeBar('bar3', [27, 28, 29]);
+  makeBar('bar4');
+  makeBar('bar5');
+  makeBar('bar6', [14]);
+</script>
+</body>
+</html>

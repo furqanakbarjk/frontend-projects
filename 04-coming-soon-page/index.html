@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coming Soon</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #06080c; color: #e8edf2;
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 2rem; text-align: center;
+}
+.grid-bg {
+  position: fixed; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.tag {
+  font-family: 'DM Mono', monospace; font-size: 0.72rem;
+  color: #0057ff; letter-spacing: 0.2em; text-transform: uppercase;
+  margin-bottom: 2rem; display: flex; align-items: center; gap: 0.7rem;
+  justify-content: center;
+}
+.tag::before, .tag::after { content: ''; width: 30px; height: 1px; background: #0057ff; }
+h1 { font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 300; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 1.2rem; }
+h1 strong { font-weight: 500; }
+.sub { font-size: 1rem; color: #6b7280; max-width: 420px; margin: 0 auto 3.5rem; line-height: 1.7; }
+.countdown { display: flex; gap: 2rem; justify-content: center; margin-bottom: 3.5rem; flex-wrap: wrap; }
+.unit { text-align: center; }
+.unit-num { font-family: 'DM Mono', monospace; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 500; color: #fff; line-height: 1; display: block; }
+.unit-label { font-size: 0.72rem; color: #4a5568; text-transform: uppercase; letter-spacing: 0.12em; margin-top: 0.4rem; }
+.divider { font-family: 'DM Mono', monospace; font-size: 2rem; color: #1e2530; align-self: flex-start; padding-top: 0.2rem; }
+.notify-form { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2.5rem; }
+.notify-form input {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  color: #e8edf2; padding: 0.75rem 1.2rem; border-radius: 8px;
+  font-size: 0.9rem; font-family: 'DM Sans', sans-serif;
+  width: 280px; outline: none; transition: border-color 0.2s;
+}
+.notify-form input:focus { border-color: #0057ff; }
+.notify-form input::placeholder { color: #4a5568; }
+.notify-form button {
+  background: #0057ff; color: #fff; border: none; padding: 0.75rem 1.5rem;
+  border-radius: 8px; font-size: 0.9rem; font-weight: 500;
+  font-family: 'DM Sans', sans-serif; cursor: pointer; transition: background 0.2s;
+}
+.notify-form button:hover { background: #0047d4; }
+.footer-text { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: #1e2530; margin-top: 4rem; }
+.footer-text a { color: #374151; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="tag">New launch incoming</div>
+<h1>Something <strong>new</strong><br>is coming.</h1>
+<p class="sub">We're working on something you'll actually want to use. Leave your email and we'll tell you the moment it's ready.</p>
+<div class="countdown">
+  <div class="unit"><span class="unit-num" id="days">00</span><div class="unit-label">Days</div></div>
+  <div class="divider">:</div>
+  <div class="unit"><span class="unit-num" id="hours">00</span><div class="unit-label">Hours</div></div>
+  <div class="divider">:</div>
+  <div class="unit"><span class="unit-num" id="mins">00</span><div class="unit-label">Minutes</div></div>
+  <div class="divider">:</div>
+  <div class="unit"><span class="unit-num" id="secs">00</span><div class="unit-label">Seconds</div></div>
+</div>
+<div class="notify-form">
+  <input type="email" placeholder="your@email.com" id="emailInput">
+  <button onclick="notify()">Notify me</button>
+</div>
+<div class="footer-text">Built by <a href="https://github.com/furqanakbarjk" target="_blank">Furqan Akbar</a></div>
+<script>
+  const launch = new Date('2026-05-01T00:00:00');
+  function pad(n) { return String(n).padStart(2,'0'); }
+  function tick() {
+    const diff = launch - new Date();
+    if (diff <= 0) { document.querySelector('.countdown').textContent = 'We are live!'; return; }
+    document.getElementById('days').textContent  = pad(Math.floor(diff/86400000));
+    document.getElementById('hours').textContent = pad(Math.floor(diff%86400000/3600000));
+    document.getElementById('mins').textContent  = pad(Math.floor(diff%3600000/60000));
+    document.getElementById('secs').textContent  = pad(Math.floor(diff%60000/1000));
+  }
+  tick(); setInterval(tick, 1000);
+  function notify() {
+    const v = document.getElementById('emailInput').value;
+    if (!v || !v.includes('@')) { alert('Please enter a valid email.'); return; }
+    document.querySelector('.notify-form').innerHTML = '<p style="color:#3fb950;font-size:0.9rem;">✓ You\'re on the list. We\'ll be in touch.</p>';
+  }
+</script>
+</body>
+</html>
